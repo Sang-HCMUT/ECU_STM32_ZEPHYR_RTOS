@@ -173,7 +173,7 @@ python ecu_stm32/flash_uart.py --build-dir ecu_stm32/build/test_ecu_can --port C
 ### Workspace setup
 ```powershell
 mkdir ecu-ws; cd ecu-ws
-git clone https://github.com/Sang-HCMUT/stm32-multi-ecu-can-network ecu_stm32
+git clone https://github.com/Sang-HCMUT/ECU_STM32_ZEPHYR_RTOS ecu_stm32
 west init -l ecu_stm32
 west update --narrow -o=--depth=1
 pip install -r deps/zephyr/scripts/requirements-base.txt
