@@ -1,0 +1,68 @@
+/*
+ * ABS ECU: two wheel encoders on EXTI (PA4, PA5) and two DC motors on a dual
+ * H-bridge driven by TIM3 CH1..CH4.
+ *
+ * H-bridge module: L9110S (two inputs per motor, no enable pin):
+ *   PA6 (CH1) -> A-1A, PA7 (CH2) -> A-1B   motor A = right wheel
+ *   PB0 (CH3) -> B-1A, PB1 (CH4) -> B-1B   motor B = left wheel
+ * VCC is the motor supply (2.5-12 V), not the 3.3 V of the MCU; GND is shared
+ * with the MCU. The encoders do not sense direction: if a wheel turns
+ * backwards, swap the two wires of that motor on the screw terminal.
+ *
+ * Motor PWM: 20 kHz (TIM3 at 72 MHz, 3600 counts per period). At a low
+ * rate such as 15 Hz the motor current follows every on/off phase (jerky
+ * torque, audible). At 20 kHz the winding inductance smooths the current
+ * and the switching is above hearing. If the L9110S runs hot or a motor
+ * will not start at low duty at this rate, try a lower one such as
+ * PWM_HZ(10000): change ABS_PWM_PERIOD only (bench checklist, section 3).
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+#define ABS_PWM_PERIOD PWM_HZ(20000)
+
+/ {
+	encoder_left: encoder-left {
+		compatible = "sang,wheel-encoder";
+		gpios = <&gpioa 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+		pulses-per-revolution = <20>;
+		/* 1 ms: up to 3000 RPM; rejects comparator chatter / PWM noise */
+		min-edge-interval-us = <1000>;
+	};
+
+	encoder_right: encoder-right {
+		compatible = "sang,wheel-encoder";
+		gpios = <&gpioa 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+		pulses-per-revolution = <20>;
+		min-edge-interval-us = <1000>;
+	};
+
+	/* CH3/CH4 = left wheel forward/reverse, CH1/CH2 = right wheel */
+	motor_left: motor-left {
+		compatible = "sang,hbridge-motor";
+		pwms = <&pwm3 3 ABS_PWM_PERIOD PWM_POLARITY_NORMAL>,
+		       <&pwm3 4 ABS_PWM_PERIOD PWM_POLARITY_NORMAL>;
+		pwm-names = "forward", "reverse";
+	};
+
+	motor_right: motor-right {
+		compatible = "sang,hbridge-motor";
+		pwms = <&pwm3 1 ABS_PWM_PERIOD PWM_POLARITY_NORMAL>,
+		       <&pwm3 2 ABS_PWM_PERIOD PWM_POLARITY_NORMAL>;
+		pwm-names = "forward", "reverse";
+	};
+};
+
+&timers3 {
+	st,prescaler = <0>;
+	status = "okay";
+
+	pwm3: pwm {
+		pinctrl-0 = <&tim3_ch1_pwm_out_pa6 &tim3_ch2_pwm_out_pa7
+			     &tim3_ch3_pwm_out_pb0 &tim3_ch4_pwm_out_pb1>;
+		pinctrl-names = "default";
+		status = "okay";
+	};
+};

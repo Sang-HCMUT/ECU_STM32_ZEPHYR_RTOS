@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  MPU6050 accelerometer accessed with raw I2C register reads by the Airbag
+  application, instead of the upstream "invensense,mpu6050" sensor driver:
+  the application must be able to recover the I2C bus and initialise the
+  sensor again at run time (the upstream driver stays "not ready" for good
+  when its boot-time init fails).
+
+compatible: "sang,mpu6050-accel"
+
+include: i2c-device.yaml

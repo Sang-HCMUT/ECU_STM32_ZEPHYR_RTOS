@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Single-channel wheel speed encoder (slotted disc + opto interrupter) on one
+  GPIO. The GPIO interrupt timestamps every active edge with the cycle
+  counter; the wheel speed is read through the sensor API as
+  SENSOR_CHAN_RPM from the edges since the previous sensor_sample_fetch()
+  and the time between their last edges (M/T method), so the resolution
+  does not depend on how often it is fetched.
+
+  Example:
+
+    encoder_left: encoder-left {
+      compatible = "sang,wheel-encoder";
+      gpios = <&gpioa 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+      pulses-per-revolution = <20>;
+      min-edge-interval-us = <1000>;
+    };
+
+compatible: "sang,wheel-encoder"
+
+include: sensor-device.yaml
+
+properties:
+  gpios:
+    type: phandle-array
+    required: true
+    description: Encoder output. Pulses are counted on the active edge.
+
+  pulses-per-revolution:
+    type: int
+    default: 20
+    description: Encoder pulses for one wheel revolution (slots on the disc).
+
+  min-edge-interval-us:
+    type: int
+    default: 0
+    description: |
+      Edges closer than this to the previous accepted edge are dropped
+      (comparator chatter on slow edges, motor PWM noise). Choose it below
+      the shortest real pulse period: 1000 us allows up to 3000 RPM at
+      20 pulses per revolution. 0 disables the filter.
+
+  stall-timeout-ms:
+    type: int
+    default: 1000
+    description: |
+      No edge for longer than this reads as 0 RPM. Below it the speed
+      decays as one pulse per time since the last edge. Maximum 30000
+      (the 32-bit cycle counter wraps after about 59 s at 72 MHz).

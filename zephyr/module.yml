@@ -1,0 +1,8 @@
+# Lets Zephyr find this repo's out-of-tree board, DT bindings and libraries.
+name: ecu_stm32
+build:
+  cmake: zephyr
+  kconfig: zephyr/Kconfig
+  settings:
+    board_root: .
+    dts_root: .

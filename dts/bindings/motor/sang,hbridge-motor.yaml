@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  DC motor on a two-input H-bridge (L298N / L9110 style): one PWM channel per
+  direction. The driver never drives both inputs at the same time.
+
+  Example:
+
+    motor_left: motor-left {
+      compatible = "sang,hbridge-motor";
+      pwms = <&pwm3 3 PWM_USEC(65536) PWM_POLARITY_NORMAL>,
+             <&pwm3 4 PWM_USEC(65536) PWM_POLARITY_NORMAL>;
+      pwm-names = "forward", "reverse";
+    };
+
+compatible: "sang,hbridge-motor"
+
+include: base.yaml
+
+properties:
+  pwms:
+    type: phandle-array
+    required: true
+    description: Forward and reverse inputs of the bridge.
+
+  pwm-names:
+    type: string-array
+    required: true
+    description: Must be "forward", "reverse".

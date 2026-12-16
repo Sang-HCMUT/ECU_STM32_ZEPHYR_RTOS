@@ -1,0 +1,42 @@
+/*
+ * The project's drivers on software devices: an emulated GPIO port drives
+ * the wheel encoder, the FFF fake PWM records the H-bridge outputs.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	gpio_emul: gpio-emul {
+		compatible = "zephyr,gpio-emul";
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <8>;
+		rising-edge;
+		falling-edge;
+		status = "okay";
+	};
+
+	fake_pwm: fake-pwm {
+		compatible = "zephyr,fake-pwm";
+		#pwm-cells = <2>;
+		frequency = <72000000>; /* like TIM3 at 72 MHz */
+		status = "okay";
+	};
+
+	encoder: encoder {
+		compatible = "sang,wheel-encoder";
+		gpios = <&gpio_emul 0 GPIO_ACTIVE_HIGH>;
+		pulses-per-revolution = <20>;
+		min-edge-interval-us = <1000>;
+		stall-timeout-ms = <1000>;
+	};
+
+	motor: motor {
+		compatible = "sang,hbridge-motor";
+		pwms = <&fake_pwm 0 PWM_HZ(20000)>, <&fake_pwm 1 PWM_HZ(20000)>;
+		pwm-names = "forward", "reverse";
+	};
+};

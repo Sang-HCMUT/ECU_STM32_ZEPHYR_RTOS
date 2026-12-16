@@ -1,0 +1,12 @@
+common:
+  tags:
+    - drivers
+    - ecu
+tests:
+  ecu.drivers.emul:
+    # sang,wheel-encoder on an emulated GPIO, sang,hbridge-motor on the
+    # FFF fake PWM: no hardware needed, runs in QEMU on the host.
+    platform_allow:
+      - qemu_cortex_m3
+    integration_platforms:
+      - qemu_cortex_m3

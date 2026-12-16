@@ -1,0 +1,15 @@
+identifier: ecu_f103
+name: ECU node (STM32F103C8)
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+ram: 20
+flash: 64
+supported:
+  - can
+  - gpio
+  - uart
+  - watchdog
+vendor: sang

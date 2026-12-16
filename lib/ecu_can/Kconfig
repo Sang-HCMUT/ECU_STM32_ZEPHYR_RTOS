@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config ECU_CAN
+	bool "ECU CAN layer"
+	depends on CAN
+	select ECU_COMMON
+	help
+	  Shared CAN layer for the EPS / ABS / Airbag nodes on top of the Zephyr
+	  CAN API: one exact-match hardware filter per subscribed ID, a single
+	  RX thread that checks the DLC and calls the subscriber, non-blocking
+	  TX with completion counters, bus state tracking and RX timeouts.
+
+if ECU_CAN
+
+config ECU_CAN_MAX_SUBSCRIPTIONS
+	int "Maximum number of subscribed CAN IDs"
+	default 4
+	range 1 28
+	help
+	  Each subscription uses one hardware acceptance filter
+	  (half a filter bank on STM32 bxCAN).
+
+config ECU_CAN_RX_QUEUE_LEN
+	int "RX message queue length (frames)"
+	default 8
+
+config ECU_CAN_RX_STACK_SIZE
+	int "RX thread stack size"
+	default 768
+
+config ECU_CAN_RX_THREAD_PRIO
+	int "RX thread priority"
+	default 2
+	help
+	  Subscriber handlers run in this thread. Keep it above the control
+	  threads so a crash frame (0x010) is acted on first. A negative value
+	  makes the thread cooperative.
+
+config ECU_CAN_TX_TIMEOUT_MS
+	int "Time to wait for a free TX mailbox (ms)"
+	default 0
+	help
+	  0 drops the frame at once when all TX mailboxes are busy, so a
+	  control thread never blocks on the bus. The drop is counted in the
+	  statistics.
+
+module = ECU_CAN
+module-str = ecu_can
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # ECU_CAN

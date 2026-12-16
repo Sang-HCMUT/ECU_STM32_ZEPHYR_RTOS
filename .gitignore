@@ -1,0 +1,39 @@
+# VS Code / Cursor
+.vscode/
+.cursor/
+
+# Node.js
+node_modules/
+dist/
+build/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Local docs
+docs/
+
+# Host test build artifacts
+tests/build/
+
+# Captured runtime logs
+logs/
+
+# Other temp files
+temp.js
+temp2.txt
+
+# clangd (editor local config)
+.clangd
+
+# AI/editor tooling (local only)
+.embedder/

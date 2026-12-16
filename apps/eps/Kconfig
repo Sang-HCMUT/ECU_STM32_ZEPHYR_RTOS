@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "EPS ECU"
+
+app = EPS
+app-str = EPS
+app-stack = 1024
+app-prio = 5
+app-wdt = 200
+app-log = 500
+rsource "../common/Kconfig.ecu_app"
+
+config EPS_ADC_OVERSAMPLING
+	int "ADC readings averaged per control step"
+	default 8
+	range 1 16
+	help
+	  Each 10 ms step reads the steering + brake sequence this many times
+	  through DMA (extra samplings) and averages it, which lowers random
+	  noise by about sqrt(N). 8 rounds take about 0.35 ms of ADC time
+	  (16 conversions of 21 us at 12 MHz with 239.5 cycles sampling); the
+	  CPU waits on a semaphore meanwhile. 1 = a single reading.
+
+source "Kconfig.zephyr"

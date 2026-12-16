@@ -1,0 +1,31 @@
+# West manifest (T2 topology): this repository is the manifest repository.
+#
+#   mkdir ecu-ws && cd ecu-ws
+#   git clone https://github.com/Sang-HCMUT/stm32-multi-ecu-can-network ecu_stm32
+#   west init -l ecu_stm32
+#   west update --narrow -o=--depth=1
+#
+# Zephyr and the HAL modules land in <workspace>/deps/, next to this repo.
+# (The workspace topdir is the parent folder of this repository.)
+manifest:
+  version: "1.2"
+
+  self:
+    path: ecu_stm32
+
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.5.0
+      path: zephyr  # path-prefix below also applies here -> deps/zephyr
+      import:
+        path-prefix: deps
+        # Pull only what an STM32F1 build needs, not every vendor HAL.
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_stm32

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config HBRIDGE
+	bool "H-bridge DC motor driver"
+	default y
+	depends on DT_HAS_SANG_HBRIDGE_MOTOR_ENABLED
+	select PWM
+	select ECU_COMMON
+	help
+	  Driver for "sang,hbridge-motor": two PWM inputs per motor
+	  (forward / reverse), never driven at the same time.
+
+if HBRIDGE
+
+config HBRIDGE_INIT_PRIORITY
+	int "H-bridge init priority"
+	default 80
+	help
+	  Must be after the PWM driver (CONFIG_PWM_INIT_PRIORITY).
+
+module = HBRIDGE
+module-str = hbridge
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # HBRIDGE

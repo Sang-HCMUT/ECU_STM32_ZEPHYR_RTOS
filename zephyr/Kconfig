@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+
+menu "ECU STM32 (ecu_stm32 module)"
+
+config ECU_COMMON
+	bool "Shared HAL-free ECU logic (common/)"
+	help
+	  CAN matrix, CAN RX table and the EPS / ABS / Airbag control logic
+	  shared with the host unit tests.
+
+rsource "../lib/ecu_can/Kconfig"
+rsource "../drivers/sensor/wheel_encoder/Kconfig"
+rsource "../drivers/motor/hbridge/Kconfig"
+
+endmenu

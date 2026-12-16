@@ -1,0 +1,6 @@
+board:
+  name: ecu_f103
+  full_name: ECU node (STM32F103C8 + SN65HVD230 CAN)
+  vendor: sang
+  socs:
+    - name: stm32f103x8

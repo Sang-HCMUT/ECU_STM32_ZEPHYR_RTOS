@@ -1,0 +1,14 @@
+common:
+  tags:
+    - can
+    - ecu
+tests:
+  ecu.can.loopback:
+    # ecu_f103: bxCAN in loopback mode on the board, result on USART1.
+    # qemu_cortex_m3: Zephyr's software CAN loopback controller, runs on
+    # the host (west build -t run, or twister).
+    platform_allow:
+      - ecu_f103
+      - qemu_cortex_m3
+    integration_platforms:
+      - qemu_cortex_m3

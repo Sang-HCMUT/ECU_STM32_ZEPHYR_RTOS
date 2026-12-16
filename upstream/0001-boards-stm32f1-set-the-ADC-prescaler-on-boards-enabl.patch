@@ -1,0 +1,96 @@
+From 5ef78c3b3595d855fd9337e650abf39de07e251a Mon Sep 17 00:00:00 2001
+From: Local Dev <dev@local>
+Date: Wed, 16 Dec 2026 09:52:46 +0700
+Subject: [PATCH] boards: stm32f1: set the ADC prescaler on boards enabling
+ ADC1
+
+The STM32F1 ADC clock must not exceed 14 MHz (RM0008, ADC chapter and
+RCC_CFGR.ADCPRE). It is derived from PCLK2 through ADCPRE, whose reset
+value divides by 2.
+
+The four F1 boards that enable ADC1 run PCLK2 at 72 MHz and leave
+ADCPRE at /2, so ADC1 runs at 36 MHz, 2.5 times over the limit.
+nucleo_f103rb used to set adc-prescaler = <2> on the RCC node, which
+also selected /2; that property was removed when the prescaler moved
+to the ADC "clocks" property.
+
+Add the "adc_pre" clock with a /6 divider, giving a 12 MHz ADC clock,
+the highest value within the limit for a 72 MHz PCLK2.
+
+Signed-off-by: Local Dev <dev@local>
+---
+ boards/others/stm32_min_dev/stm32_min_dev_common.dtsi | 6 ++++++
+ boards/others/stm32f103_mini/stm32f103_mini.dts       | 6 ++++++
+ boards/st/nucleo_f103rb/nucleo_f103rb.dts             | 6 ++++++
+ boards/waveshare/open103z/waveshare_open103z.dts      | 6 ++++++
+ 4 files changed, 24 insertions(+)
+
+diff --git a/boards/others/stm32_min_dev/stm32_min_dev_common.dtsi b/boards/others/stm32_min_dev/stm32_min_dev_common.dtsi
+index 3331956e..990c638c 100644
+--- a/boards/others/stm32_min_dev/stm32_min_dev_common.dtsi
++++ b/boards/others/stm32_min_dev/stm32_min_dev_common.dtsi
+@@ -100,5 +100,11 @@ zephyr_udc0: &usb {
+ &adc1 {
+ 	pinctrl-0 = <&adc1_in0_pa0>;
+ 	pinctrl-names = "default";
++	/* ADC clock = PCLK2 / 6 = 12 MHz. It must not exceed 14 MHz: the
++	 * reset value of ADCPRE (/2) would give 36 MHz.
++	 */
++	clocks = <&rcc STM32_CLOCK(APB2, 9)>,
++		 <&rcc STM32_SRC_SYSCLK ADC_PRE(ADC_PRE_DIV_6)>;
++	clock-names = "adcx", "adc_pre";
+ 	status = "okay";
+ };
+diff --git a/boards/others/stm32f103_mini/stm32f103_mini.dts b/boards/others/stm32f103_mini/stm32f103_mini.dts
+index dc06a854..0f23d608 100644
+--- a/boards/others/stm32f103_mini/stm32f103_mini.dts
++++ b/boards/others/stm32f103_mini/stm32f103_mini.dts
+@@ -133,6 +133,12 @@ zephyr_udc0: &usb {
+ &adc1 {
+ 	pinctrl-0 = <&adc1_in0_pa0>;
+ 	pinctrl-names = "default";
++	/* ADC clock = PCLK2 / 6 = 12 MHz. It must not exceed 14 MHz: the
++	 * reset value of ADCPRE (/2) would give 36 MHz.
++	 */
++	clocks = <&rcc STM32_CLOCK(APB2, 9)>,
++		 <&rcc STM32_SRC_SYSCLK ADC_PRE(ADC_PRE_DIV_6)>;
++	clock-names = "adcx", "adc_pre";
+ 	status = "okay";
+ };
+ 
+diff --git a/boards/st/nucleo_f103rb/nucleo_f103rb.dts b/boards/st/nucleo_f103rb/nucleo_f103rb.dts
+index f6f641c0..92afdbc1 100644
+--- a/boards/st/nucleo_f103rb/nucleo_f103rb.dts
++++ b/boards/st/nucleo_f103rb/nucleo_f103rb.dts
+@@ -154,6 +154,12 @@
+ &adc1 {
+ 	pinctrl-0 = <&adc1_in0_pa0>;
+ 	pinctrl-names = "default";
++	/* ADC clock = PCLK2 / 6 = 12 MHz. It must not exceed 14 MHz: the
++	 * reset value of ADCPRE (/2) would give 36 MHz.
++	 */
++	clocks = <&rcc STM32_CLOCK(APB2, 9)>,
++		 <&rcc STM32_SRC_SYSCLK ADC_PRE(ADC_PRE_DIV_6)>;
++	clock-names = "adcx", "adc_pre";
+ 	status = "okay";
+ };
+ 
+diff --git a/boards/waveshare/open103z/waveshare_open103z.dts b/boards/waveshare/open103z/waveshare_open103z.dts
+index a2c545e5..fb0cd577 100644
+--- a/boards/waveshare/open103z/waveshare_open103z.dts
++++ b/boards/waveshare/open103z/waveshare_open103z.dts
+@@ -205,5 +205,11 @@ zephyr_udc0: &usb {
+ &adc1 {
+ 	pinctrl-0 = <&adc1_in0_pa0>;
+ 	pinctrl-names = "default";
++	/* ADC clock = PCLK2 / 6 = 12 MHz. It must not exceed 14 MHz: the
++	 * reset value of ADCPRE (/2) would give 36 MHz.
++	 */
++	clocks = <&rcc STM32_CLOCK(APB2, 9)>,
++		 <&rcc STM32_SRC_SYSCLK ADC_PRE(ADC_PRE_DIV_6)>;
++	clock-names = "adcx", "adc_pre";
+ 	status = "okay";
+ };
+-- 
+2.56.1.windows.1
+

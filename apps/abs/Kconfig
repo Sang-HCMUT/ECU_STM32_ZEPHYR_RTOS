@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "ABS ECU"
+
+app = ABS
+app-str = ABS
+app-stack = 1024
+app-prio = 5
+app-wdt = 200
+app-log = 500
+rsource "../common/Kconfig.ecu_app"
+
+source "Kconfig.zephyr"

@@ -1,0 +1,18 @@
+sample:
+  name: ECU board bring-up
+  description: LED, console and bxCAN loopback self-test for the ecu_f103 board
+common:
+  platform_allow:
+    - ecu_f103
+  integration_platforms:
+    - ecu_f103
+tests:
+  ecu.bringup:
+    tags:
+      - can
+      - board
+    harness: console
+    harness_config:
+      type: one_line
+      regex:
+        - "CAN loopback self-test: PASS"

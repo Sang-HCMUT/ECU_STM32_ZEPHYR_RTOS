@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "Airbag ECU"
+
+app = AIRBAG
+app-str = Airbag
+app-stack = 1280
+app-prio = 4
+app-wdt = 300
+app-log = 200
+rsource "../common/Kconfig.ecu_app"
+
+config AIRBAG_SAMPLE_PERIOD_MS
+	int "Accelerometer read period (ms)"
+	default 5
+	range 2 15
+	help
+	  With the MPU6050 low-pass
+	  filter (AIRBAG_MPU_DLPF_CFG) at 44 Hz, 5 ms (200 Hz) samples above
+	  twice the filter bandwidth, so the crash check sees the filtered
+	  signal without aliasing. 15 ms would catch a crash up to 10 ms later.
+
+config AIRBAG_MPU_DLPF_CFG
+	int "MPU6050 DLPF_CFG (CONFIG register 0x1A)"
+	default 3
+	range 0 6
+	help
+	  Accelerometer bandwidth / delay: 0 = 260 Hz / 0 ms, 1 = 184 Hz / 2 ms,
+	  2 = 94 Hz / 3 ms, 3 = 44 Hz / 4.9 ms, 4 = 21 Hz / 8.5 ms,
+	  5 = 10 Hz / 13.8 ms, 6 = 5 Hz / 19 ms. Keep the bandwidth below half
+	  the read rate (1000 / AIRBAG_SAMPLE_PERIOD_MS / 2 Hz). Tune it on the
+	  bench with real impacts: a lower bandwidth also lowers short peaks
+	  against the 5 g threshold.
+
+config AIRBAG_PEER_TIMEOUT_MS
+	int "EPS / ABS data age reported as LOST (ms)"
+	default 1200
+	help
+	  The telemetry line shows EPS=LOST / ABS=LOST when no valid frame
+	  from that node arrived for longer than this.
+
+source "Kconfig.zephyr"

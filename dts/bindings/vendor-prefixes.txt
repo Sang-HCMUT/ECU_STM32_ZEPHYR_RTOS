@@ -1,0 +1,2 @@
+# Out-of-tree DeviceTree vendor prefixes used by this module.
+sang	Hoang Sang Nguyen (ecu_stm32 project)

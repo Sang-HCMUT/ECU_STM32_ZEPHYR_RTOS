@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Tunables shared by the ECU applications. Set before sourcing:
+#   app       symbol prefix (ABS, EPS, AIRBAG)
+#   app-str   name shown in menuconfig
+#   app-stack default control thread stack size (bytes)
+#   app-prio  default control thread priority
+#   app-wdt   default task watchdog timeout (ms)
+#   app-log   default telemetry log period (ms)
+
+menu "$(app-str) ECU"
+
+config $(app)_CTRL_STACK_SIZE
+	int "Control thread stack size"
+	default $(app-stack)
+	help
+	  Stack of the periodic control thread. Check the real use with
+	  debug.conf (thread analyzer) on the board before lowering it.
+
+config $(app)_CTRL_PRIORITY
+	int "Control thread priority"
+	default $(app-prio)
+	range 0 15
+	help
+	  Preemptive priority. The ecu_can RX thread
+	  (ECU_CAN_RX_THREAD_PRIO) should stay above it so a crash frame
+	  is handled before the next control step.
+
+config $(app)_WDT_TIMEOUT_MS
+	int "Control thread watchdog timeout (ms)"
+	default $(app-wdt)
+	range 20 5000
+	help
+	  The control thread feeds a task watchdog channel every step; if it
+	  stops for longer than this, the IWDG resets the node.
+
+config $(app)_LOG_PERIOD_MS
+	int "Telemetry log period (ms)"
+	default $(app-log)
+	range 100 60000
+
+module = $(app)
+module-str = $(app-str)
+source "subsys/logging/Kconfig.template.log_config"
+
+endmenu

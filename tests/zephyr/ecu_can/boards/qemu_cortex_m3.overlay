@@ -1,0 +1,17 @@
+/*
+ * Run the ecu_can suite on the host: QEMU's Cortex-M3 (same core as the
+ * STM32F103) with Zephyr's software CAN loopback controller.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	chosen {
+		zephyr,canbus = &can_loopback0;
+	};
+
+	can_loopback0: can-loopback {
+		compatible = "zephyr,can-loopback";
+		status = "okay";
+	};
+};

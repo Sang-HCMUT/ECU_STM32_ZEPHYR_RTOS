@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config WHEEL_ENCODER
+	bool "Wheel speed encoder (GPIO edge timestamps)"
+	default y
+	depends on DT_HAS_SANG_WHEEL_ENCODER_ENABLED
+	depends on SENSOR
+	select GPIO
+	select ECU_COMMON
+	help
+	  Sensor driver for "sang,wheel-encoder": timestamps encoder edges in
+	  the GPIO interrupt and reports SENSOR_CHAN_RPM (M/T method).

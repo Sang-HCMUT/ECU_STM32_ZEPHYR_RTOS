@@ -1,0 +1,72 @@
+/*
+ * EPS ECU: steering (PA0 / ADC1_IN0) and brake (PA2 / ADC1_IN2)
+ * potentiometers, steering servo on TIM3_CH1 (PA6). Timing: TIM3 at 1 MHz,
+ * 20 ms period, 1000..2000 us pulses;
+ * ADC sampling time 239.5 cycles; both channels in one regular sequence
+ * moved by DMA1 channel 1 (the F1 ADC driver needs DMA for more than one
+ * channel per read).
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/adc/adc.h>
+#include <zephyr/dt-bindings/dma/stm32_dma.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	zephyr,user {
+		io-channels = <&adc1 0>, <&adc1 2>;
+		io-channel-names = "steering", "brake";
+		pwms = <&pwm3 1 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+		pwm-names = "servo";
+	};
+};
+
+&adc12_common {
+	status = "okay";
+};
+
+&adc1 {
+	pinctrl-0 = <&adc1_in0_pa0 &adc1_in2_pa2>;
+	pinctrl-names = "default";
+	/* ADC clock = PCLK2 72 MHz / 6 = 12 MHz (max 14 MHz; reset value /2 is out of spec) */
+	clocks = <&rcc STM32_CLOCK(APB2, 9)>,
+		 <&rcc STM32_SRC_SYSCLK ADC_PRE(ADC_PRE_DIV_6)>;
+	clock-names = "adcx", "adc_pre";
+	dmas = <&dma1 1 (STM32_DMA_PERIPH_RX | STM32_DMA_MEM_16BITS | STM32_DMA_PERIPH_16BITS)>;
+	dma-names = "dma";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 240)>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@2 {
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 240)>;
+		zephyr,resolution = <12>;
+	};
+};
+
+&dma1 {
+	status = "okay";
+};
+
+&timers3 {
+	st,prescaler = <71>;
+	status = "okay";
+
+	pwm3: pwm {
+		pinctrl-0 = <&tim3_ch1_pwm_out_pa6>;
+		pinctrl-names = "default";
+		status = "okay";
+	};
+};

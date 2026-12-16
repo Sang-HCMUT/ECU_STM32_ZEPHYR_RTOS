@@ -1,0 +1,87 @@
+/*
+ * ECU node board: STM32F103C8 "Blue Pill" + SN65HVD230 CAN transceiver.
+ *
+ * Common to the EPS, ABS and Airbag nodes. Each application adds its own
+ * peripherals (ADC, PWM timers, I2C, encoder inputs) in a board overlay.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+#include <st/f1/stm32f103X8.dtsi>
+#include <st/f1/stm32f103c(8-b)tx-pinctrl.dtsi>
+
+/ {
+	model = "ECU node (STM32F103C8 + SN65HVD230)";
+	compatible = "sang,ecu-f103", "st,stm32f103c8";
+
+	chosen {
+		zephyr,console = &usart1;
+		zephyr,shell-uart = &usart1;
+		zephyr,canbus = &can1;
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		status_led: led_0 {
+			gpios = <&gpioc 13 GPIO_ACTIVE_LOW>;
+			label = "Status LED (PC13)";
+		};
+	};
+
+	aliases {
+		led0 = &status_led;
+		watchdog0 = &iwdg;
+	};
+};
+
+/* 8 MHz crystal -> PLL x9 -> 72 MHz SYSCLK, APB1 36 MHz (bxCAN clock) */
+&clk_hse {
+	clock-frequency = <DT_FREQ_M(8)>;
+	status = "okay";
+};
+
+&pll {
+	mul = <9>;
+	clocks = <&clk_hse>;
+	status = "okay";
+};
+
+&rcc {
+	clocks = <&pll>;
+	clock-frequency = <DT_FREQ_M(72)>;
+	ahb-prescaler = <1>;
+	apb1-prescaler = <2>;
+	apb2-prescaler = <1>;
+};
+
+/* Telemetry / console; also the ROM bootloader port used for flashing */
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+/*
+ * 500 kbps CAN 2.0A on PB8 (RX) / PB9 (TX), AFIO remap 1.
+ * bxCAN shares its packet SRAM with the USB device, so &usb stays disabled.
+ */
+&can1 {
+	pinctrl-0 = <&can_rx_remap1_pb8 &can_tx_remap1_pb9>;
+	pinctrl-names = "default";
+	bitrate = <500000>;
+	sample-point = <875>;
+	status = "okay";
+
+	can-transceiver {
+		max-bitrate = <1000000>;	/* SN65HVD230 */
+	};
+};
+
+&iwdg {
+	status = "okay";
+};
