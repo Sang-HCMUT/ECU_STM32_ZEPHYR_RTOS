@@ -38,5 +38,6 @@ temp2.txt
 # AI/editor tooling (local only)
 .embedder/
 
-# Interview prep notes (personal, never commit)
-Ôn phỏng vấn*.md
+# Local notes and AI session files (personal, never commit)
+*.md
+!README.md
