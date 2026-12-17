@@ -45,7 +45,9 @@ static const struct pwm_dt_spec buzzer = PWM_DT_SPEC_GET_BY_NAME(DT_PATH(zephyr_
 /* Peer data, written by the ecu_can RX thread */
 static atomic_t ext_throttle;
 static atomic_t ext_brake;
+static atomic_t ext_steering;
 static atomic_t ext_rpm;
+static atomic_t ext_abs_active;
 
 static void on_eps(uint32_t id, const uint8_t *data, uint8_t dlc, void *user_data)
 {
@@ -55,6 +57,7 @@ static void on_eps(uint32_t id, const uint8_t *data, uint8_t dlc, void *user_dat
 
 	atomic_set(&ext_throttle, data[0]);
 	atomic_set(&ext_brake, data[1]);
+	atomic_set(&ext_steering, data[2]);
 }
 
 static void on_abs(uint32_t id, const uint8_t *data, uint8_t dlc, void *user_data)
@@ -64,6 +67,7 @@ static void on_abs(uint32_t id, const uint8_t *data, uint8_t dlc, void *user_dat
 	ARG_UNUSED(user_data);
 
 	atomic_set(&ext_rpm, can_abs_decode_rpm(data));
+	atomic_set(&ext_abs_active, data[2]);
 }
 
 static void buzzer_set(bool on)
@@ -101,11 +105,14 @@ static void log_telemetry(const int16_t a[3], bool crashed, const mpu_health_t *
 	/* Field layout parsed by tools/can_logger.py (TELEMETRY_RE). ST is the
 	 * Zephyr enum can_state (0 = error-active); EPS / ABS flag stale data.
 	 */
-	LOG_INF("[Airbag] A=(%s%u.%02u,%s%u.%02u,%s%u.%02u)g | Ga=%u%% Phanh=%u%% RPM=%u "
-		"Crash=%u | TEC=%u REC=%u ST=%u | MPU=%u I2CERR=%u | EPS=%s ABS=%s OVR=%u",
+	LOG_INF("[Airbag] A=(%s%u.%02u,%s%u.%02u,%s%u.%02u)g | Ga=%u%% Phanh=%u%% Lai=%u "
+		"RPM=%u ABS=%u Crash=%u | TEC=%u REC=%u ST=%u | MPU=%u I2CERR=%u "
+		"| EPS=%s ABS_NODE=%s OVR=%u",
 		x.sign, x.whole, x.frac, y.sign, y.whole, y.frac, z.sign, z.whole, z.frac,
 		(unsigned int)atomic_get(&ext_throttle), (unsigned int)atomic_get(&ext_brake),
-		(unsigned int)atomic_get(&ext_rpm), crashed ? 1U : 0U, st.tec, st.rec,
+		(unsigned int)atomic_get(&ext_steering),
+		(unsigned int)atomic_get(&ext_rpm), (unsigned int)atomic_get(&ext_abs_active),
+		crashed ? 1U : 0U, st.tec, st.rec,
 		(unsigned int)st.state, h->ready ? 1U : 0U, h->err_count,
 		ecu_can_rx_timed_out(CAN_ID_EPS, CONFIG_AIRBAG_PEER_TIMEOUT_MS) ? "LOST" : "OK",
 		ecu_can_rx_timed_out(CAN_ID_ABS, CONFIG_AIRBAG_PEER_TIMEOUT_MS) ? "LOST" : "OK",
