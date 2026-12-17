@@ -56,7 +56,7 @@ static inline void can_abs_encode(uint8_t data[CAN_DLC_ABS],
 
 static inline uint16_t can_abs_decode_rpm(const uint8_t *data)
 {
-    return (uint16_t)(((uint16_t)data[0] << 8) | data[1]);
+	return (uint16_t)(((uint16_t)data[0] << 8) | data[1]);
 }
 
 #endif /* CAN_MATRIX_H */
